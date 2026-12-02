@@ -55,7 +55,126 @@
           transform: rotate(360deg)
         }
       }
+
+      /* ===== Look of the $276 Carnival (CRN) page ===== */
+      html,
+      body {
+        margin: 0;
+        background: #fff;
+      }
+
+      /* one column: header, form, agent's lines, picture. The payment result
+         message shares the picture's row, so the page height never changes. */
+      body {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr);
+        align-content: start;
+        max-width: 544px;
+        padding: 10px 12px;
+        font-family: Arial, Helvetica, sans-serif;
+        font-size: 15px;
+        color: #0f2a3c;
+      }
+
+      .crn-head {
+        grid-row: 1;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        padding: 10px 14px;
+        border-radius: 8px;
+        background: #0f2a3c;
+        color: #fff;
+      }
+
+      .crn-head small {
+        display: block;
+        font-size: 11px;
+        letter-spacing: .08em;
+        text-transform: uppercase;
+        opacity: .8;
+      }
+
+      .crn-head strong {
+        display: block;
+        font-size: 19px;
+        line-height: 1.25;
+      }
+
+      .crn-price {
+        font-size: 22px;
+        font-weight: 700;
+        white-space: nowrap;
+      }
+
+      #checkoutFormWrapper {
+        grid-row: 2;
+        margin-top: 12px !important;
+      }
+
+      /* keep each field on one line so the page height never changes */
+      #checkoutForm label {
+        white-space: nowrap;
+      }
+
+      #checkoutForm .ac-chip.ac-show {
+        display: inline;
+        margin: 0 0 0 8px;
+      }
+
+      /* the page shows card warnings on their own line; keep them beside the field */
+      #checkoutForm small[style*="display: block"] {
+        display: inline !important;
+        margin-left: 4px;
+      }
+
+      .crn-say {
+        grid-row: 3;
+        margin-top: 12px;
+        padding: 8px 12px;
+        border-left: 4px solid #0fa3b1;
+        background: #f3f8fa;
+        line-height: 1.4;
+      }
+
+      .crn-foot {
+        grid-row: 4;
+        grid-column: 1;
+        margin-top: 10px;
+        line-height: 0;
+      }
+
+      .crn-foot svg {
+        display: block;
+        width: 100%;
+        height: auto;
+        border-radius: 8px;
+      }
+
+      /* the payment result message appears on top of the picture */
+      #apiResult {
+        grid-row: 4;
+        grid-column: 1;
+        align-self: center;
+        justify-self: center;
+        z-index: 1;
+        box-sizing: border-box;
+        max-width: calc(100% - 28px);
+        margin-top: 10px;
+        white-space: normal;
+        box-shadow: 0 2px 12px rgba(15, 42, 60, .3);
+      }
     </style>
+
+    <!-- Header: which package this form is for -->
+    <div class="crn-head">
+      <div>
+        <small>Agent payment form</small>
+        <strong>Carnival package &middot; CRN</strong>
+      </div>
+      <div class="crn-price">$276.00</div>
+    </div>
 
     <!-- ================== NEW CHECKOUT FORM ================== -->
     <div id="checkoutFormWrapper" style="margin-top:30px;">
@@ -400,8 +519,43 @@
 
     <!-- Agent ID "Are you (name)?" check -->
     <script src="agent-confirm.js"></script>
-<div>
+
+    <div class="crn-say">
 I'd like to be the first to say "WELCOME ABOARD!"
 
 The total cost is TWO HUNDRED AND SEVENTY SIX dollars and that is charged today and will show up on your next billing statement, please hold while I generate your confirmation code. Thank you.
 <span style="background:yellow; font-weight:bold; font-style:italic;">PARK THE CALL(place customer on hold- Come back on the line in 20 to 30 seconds)</span>
+    </div>
+
+    <!-- Ship illustration: original artwork, decoration only -->
+    <div class="crn-foot" aria-hidden="true">
+      <svg viewBox="0 0 544 120" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <linearGradient id="crnSky" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#cfecf1"/>
+            <stop offset="1" stop-color="#f6fbfc"/>
+          </linearGradient>
+        </defs>
+        <rect width="544" height="120" fill="url(#crnSky)"/>
+        <circle cx="462" cy="40" r="19" fill="#ffd9a8"/>
+        <g fill="#fff" opacity=".9">
+          <ellipse cx="72" cy="30" rx="30" ry="8"/>
+          <ellipse cx="96" cy="24" rx="20" ry="7"/>
+          <ellipse cx="398" cy="22" rx="24" ry="6"/>
+        </g>
+        <path d="M108 78 H436 L408 104 H128 Z" fill="#0f2a3c"/>
+        <path d="M114 84 H428" stroke="#fff" stroke-width="2" opacity=".85"/>
+        <g fill="#fff" stroke="#c4d2da" stroke-width="1">
+          <rect x="134" y="63" width="252" height="15"/>
+          <rect x="150" y="51" width="208" height="12"/>
+          <rect x="172" y="41" width="152" height="10"/>
+        </g>
+        <g fill="#0fa3b1" opacity=".85"><rect x="142" y="68" width="6" height="5"/><rect x="154" y="68" width="6" height="5"/><rect x="166" y="68" width="6" height="5"/><rect x="178" y="68" width="6" height="5"/><rect x="190" y="68" width="6" height="5"/><rect x="202" y="68" width="6" height="5"/><rect x="214" y="68" width="6" height="5"/><rect x="226" y="68" width="6" height="5"/><rect x="238" y="68" width="6" height="5"/><rect x="250" y="68" width="6" height="5"/><rect x="262" y="68" width="6" height="5"/><rect x="274" y="68" width="6" height="5"/><rect x="286" y="68" width="6" height="5"/><rect x="298" y="68" width="6" height="5"/><rect x="310" y="68" width="6" height="5"/><rect x="322" y="68" width="6" height="5"/><rect x="334" y="68" width="6" height="5"/><rect x="346" y="68" width="6" height="5"/><rect x="358" y="68" width="6" height="5"/><rect x="370" y="68" width="6" height="5"/><rect x="158" y="55" width="6" height="4"/><rect x="170" y="55" width="6" height="4"/><rect x="182" y="55" width="6" height="4"/><rect x="194" y="55" width="6" height="4"/><rect x="206" y="55" width="6" height="4"/><rect x="218" y="55" width="6" height="4"/><rect x="230" y="55" width="6" height="4"/><rect x="242" y="55" width="6" height="4"/><rect x="254" y="55" width="6" height="4"/><rect x="266" y="55" width="6" height="4"/><rect x="278" y="55" width="6" height="4"/><rect x="290" y="55" width="6" height="4"/><rect x="302" y="55" width="6" height="4"/><rect x="314" y="55" width="6" height="4"/><rect x="326" y="55" width="6" height="4"/><rect x="338" y="55" width="6" height="4"/><rect x="180" y="44" width="6" height="4"/><rect x="192" y="44" width="6" height="4"/><rect x="204" y="44" width="6" height="4"/><rect x="216" y="44" width="6" height="4"/><rect x="228" y="44" width="6" height="4"/><rect x="240" y="44" width="6" height="4"/><rect x="252" y="44" width="6" height="4"/><rect x="264" y="44" width="6" height="4"/><rect x="276" y="44" width="6" height="4"/><rect x="288" y="44" width="6" height="4"/><rect x="300" y="44" width="6" height="4"/><rect x="312" y="44" width="6" height="4"/></g>
+        <path d="M238 41 L242 22 H260 L264 41 Z" fill="#0fa3b1"/>
+        <rect x="242" y="22" width="18" height="4" fill="#0f2a3c"/>
+        <path d="M304 41 V26" stroke="#0f2a3c" stroke-width="1.5"/>
+        <path d="M304 26 L316 29.5 L304 33 Z" fill="#ff6b57"/>
+        <path d="M0 99 Q 17 93 34 99 T 68 99 T 102 99 T 136 99 T 170 99 T 204 99 T 238 99 T 272 99 T 306 99 T 340 99 T 374 99 T 408 99 T 442 99 T 476 99 T 510 99 T 544 99 V120 H0 Z" fill="#0fa3b1"/>
+        <path d="M0 109 Q 20 104 40 109 T 80 109 T 120 109 T 160 109 T 200 109 T 240 109 T 280 109 T 320 109 T 360 109 T 400 109 T 440 109 T 480 109 T 520 109 T 560 109 V120 H0 Z" fill="#0c8794"/>
+      </svg>
+    </div>
