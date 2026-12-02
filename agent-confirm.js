@@ -19,6 +19,9 @@
  *             {"found": false}                        when no agent has that ID
  *   It must allow requests from the page's website (CORS), the same way
  *   /Reservations/SubmitSale already does.
+ *   If it answers 429 (too many lookups), the agent is asked to wait. The
+ *   wait comes from the Retry-After header when the browser is allowed to
+ *   read it (Access-Control-Expose-Headers: Retry-After).
  */
 (function () {
   "use strict";
@@ -26,8 +29,8 @@
   // ======================= SETTINGS =======================
   var SETTINGS = {
     // Address in the CRM that turns an Agent ID into a name.
-    // Example: "https://api.emailclogs.com/Agents/Lookup"
-    LOOKUP_URL: "",
+    // Set it to "" to switch the pop-up off.
+    LOOKUP_URL: "https://api.emailclogs.com/Agents/Lookup",
 
     // The box pops up as soon as this many digits are typed.
     // Use 0 to wait until the agent leaves the Agent ID box instead.
@@ -65,6 +68,7 @@
     ".ac-secondary{background:#fff;color:#0f2a3c;border-color:#b9c4cb}",
     ".ac-secondary:hover{background:#f1f5f7}",
     ".ac-btn:focus-visible{outline:3px solid #0fa3b1;outline-offset:2px}",
+    ".ac-btn[disabled]{opacity:.55;cursor:default}",
     ".ac-spin{display:inline-block;width:16px;height:16px;margin-right:8px;vertical-align:-2px;border:2px solid #0f2a3c;border-right-color:transparent;border-radius:50%;animation:ac-spin .6s linear infinite}",
     "@keyframes ac-spin{to{transform:rotate(360deg)}}",
     ".ac-chip{display:none;margin-top:4px;font-size:13px;font-weight:600}",
@@ -120,7 +124,7 @@
     ui = {
       overlay: overlay, box: box, lead: lead, name: name, sub: sub,
       primary: primary, secondary: secondary,
-      onPrimary: null, onSecondary: null, anchor: null, armedAt: 0
+      onPrimary: null, onSecondary: null, anchor: null, armedAt: 0, timer: null
     };
 
     // A short pause before the buttons work, so a key that was already
@@ -144,7 +148,7 @@
       }
       if (e.key === "Tab") {
         var stops = [];
-        if (ui.primary.style.display !== "none") stops.push(ui.primary);
+        if (ui.primary.style.display !== "none" && !ui.primary.disabled) stops.push(ui.primary);
         if (ui.secondary.style.display !== "none") stops.push(ui.secondary);
         e.preventDefault();
         if (!stops.length) return;
@@ -185,9 +189,34 @@
     }
   }
 
-  // opts: { anchor, lead, name, sub, busy, primary:{label,fn}, secondary:{label,fn} }
+  // Holds the main button for a few seconds ("Try again in 5s") when the
+  // CRM says it is getting too many lookups.
+  function stopCountdown() {
+    if (!ui) return;
+    if (ui.timer) { clearInterval(ui.timer); ui.timer = null; }
+    ui.primary.disabled = false;
+  }
+
+  function startCountdown(label, seconds) {
+    var left = seconds;
+    ui.primary.disabled = true;
+    ui.primary.textContent = label + " in " + left + "s";
+    ui.timer = setInterval(function () {
+      left--;
+      if (left > 0) {
+        ui.primary.textContent = label + " in " + left + "s";
+        return;
+      }
+      stopCountdown();
+      ui.primary.textContent = label;
+      if (ui.overlay.classList.contains("ac-open")) ui.primary.focus();
+    }, 1000);
+  }
+
+  // opts: { anchor, lead, name, sub, busy, hold, primary:{label,fn}, secondary:{label,fn} }
   function openBox(opts) {
     buildUi();
+    stopCountdown();
     ui.anchor = opts.anchor || null;
 
     ui.lead.textContent = "";
@@ -204,14 +233,16 @@
     ui.onPrimary = opts.primary ? opts.primary.fn : null;
     ui.onSecondary = opts.secondary ? opts.secondary.fn : null;
     ui.armedAt = Date.now() + 300;
+    if (opts.primary && opts.hold > 0) startCountdown(opts.primary.label, opts.hold);
 
     ui.overlay.classList.add("ac-open");
     place();
-    (opts.primary ? ui.primary : ui.box).focus();
+    (opts.primary && !ui.primary.disabled ? ui.primary : ui.box).focus();
   }
 
   function closeBox() {
     if (!ui) return;
+    stopCountdown();
     ui.overlay.classList.remove("ac-open");
     ui.onPrimary = null;
     ui.onSecondary = null;
@@ -266,6 +297,12 @@
       body: body,
       signal: stopper ? stopper.signal : undefined
     }).then(function (resp) {
+      if (resp.status === 429) {
+        var busy = new Error("Lookup is busy");
+        busy.busy = true;
+        busy.wait = parseInt(resp.headers.get("Retry-After"), 10) || 0;
+        throw busy;
+      }
       return resp.text().then(function (text) {
         done();
         return readReply(resp.status, resp.ok, text);
@@ -367,12 +404,17 @@
             primary: { label: "Re-enter ID", fn: reenter }
           });
         }
-      }, function () {
+      }, function (err) {
         if (mine !== round) return;
+        var busy = !!(err && err.busy);
+        // Wait as long as the CRM asks; if the browser can't read that, 6 seconds.
+        var wait = busy ? Math.min(Math.max(err.wait || 6, 1), 60) : 0;
         openBox({
           anchor: input,
-          lead: "Couldn’t check Agent ID " + id,
-          sub: "The lookup isn’t answering right now.",
+          lead: busy ? "The agent lookup is busy" : "Couldn’t check Agent ID " + id,
+          sub: busy ? "Too many lookups at once. It will free up in a moment."
+                    : "The lookup isn’t answering right now.",
+          hold: wait,
           primary: { label: "Try again", fn: function () { check(id, true); } },
           secondary: SETTINGS.ALLOW_IF_LOOKUP_DOWN
             ? { label: "Continue without checking", fn: function () { accept(id, ""); } }
