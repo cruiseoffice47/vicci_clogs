@@ -56,7 +56,7 @@
         }
       }
 
-      /* ===== Look of the $276 Carnival (CRN) page ===== */
+      /* ===== Shared look of the payment pages ===== */
       html,
       body {
         margin: 0;
@@ -76,7 +76,7 @@
         color: #0f2a3c;
       }
 
-      .crn-head {
+      .pay-head {
         grid-row: 1;
         display: flex;
         align-items: center;
@@ -88,7 +88,7 @@
         color: #fff;
       }
 
-      .crn-head small {
+      .pay-head small {
         display: block;
         font-size: 11px;
         letter-spacing: .08em;
@@ -96,13 +96,13 @@
         opacity: .8;
       }
 
-      .crn-head strong {
+      .pay-head strong {
         display: block;
         font-size: 19px;
         line-height: 1.25;
       }
 
-      .crn-price {
+      .pay-price {
         font-size: 22px;
         font-weight: 700;
         white-space: nowrap;
@@ -129,7 +129,7 @@
         margin-left: 4px;
       }
 
-      .crn-say {
+      .pay-say {
         grid-row: 3;
         margin-top: 12px;
         padding: 8px 12px;
@@ -138,14 +138,14 @@
         line-height: 1.4;
       }
 
-      .crn-foot {
+      .pay-foot {
         grid-row: 4;
         grid-column: 1;
         margin-top: 10px;
         line-height: 0;
       }
 
-      .crn-foot svg {
+      .pay-foot svg {
         display: block;
         width: 100%;
         height: auto;
@@ -165,15 +165,38 @@
         white-space: normal;
         box-shadow: 0 2px 12px rgba(15, 42, 60, .3);
       }
+
+      /* In a short frame (older embeds are 590px tall) leave out the header
+         and the picture, so the agent's lines are never cut off. */
+      @media (max-height: 760px) {
+        body {
+          max-width: none;
+        }
+
+        .pay-head,
+        .pay-foot {
+          display: none;
+        }
+
+        #checkoutFormWrapper {
+          margin-top: 0 !important;
+        }
+
+        #apiResult {
+          justify-self: start;
+          max-width: 520px;
+          box-shadow: none;
+        }
+      }
     </style>
 
     <!-- Header: which package this form is for -->
-    <div class="crn-head">
+    <div class="pay-head">
       <div>
         <small>Agent payment form</small>
         <strong>Carnival package &middot; CRN</strong>
       </div>
-      <div class="crn-price">$276.00</div>
+      <div class="pay-price">$276.00</div>
     </div>
 
     <!-- ================== NEW CHECKOUT FORM ================== -->
@@ -520,7 +543,7 @@
     <!-- Agent ID "Are you (name)?" check -->
     <script src="agent-confirm.js"></script>
 
-    <div class="crn-say">
+    <div class="pay-say">
 I'd like to be the first to say "WELCOME ABOARD!"
 
 The total cost is TWO HUNDRED AND SEVENTY SIX dollars and that is charged today and will show up on your next billing statement, please hold while I generate your confirmation code. Thank you.
@@ -528,15 +551,15 @@ The total cost is TWO HUNDRED AND SEVENTY SIX dollars and that is charged today 
     </div>
 
     <!-- Ship illustration: original artwork, decoration only -->
-    <div class="crn-foot" aria-hidden="true">
+    <div class="pay-foot" aria-hidden="true">
       <svg viewBox="0 0 544 120" xmlns="http://www.w3.org/2000/svg">
         <defs>
-          <linearGradient id="crnSky" x1="0" y1="0" x2="0" y2="1">
+          <linearGradient id="paySky" x1="0" y1="0" x2="0" y2="1">
             <stop offset="0" stop-color="#cfecf1"/>
             <stop offset="1" stop-color="#f6fbfc"/>
           </linearGradient>
         </defs>
-        <rect width="544" height="120" fill="url(#crnSky)"/>
+        <rect width="544" height="120" fill="url(#paySky)"/>
         <circle cx="462" cy="40" r="19" fill="#ffd9a8"/>
         <g fill="#fff" opacity=".9">
           <ellipse cx="72" cy="30" rx="30" ry="8"/>
